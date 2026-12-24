@@ -1,5 +1,8 @@
 from django.db import models
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.search import SearchVector
 
 
 class Category(models.Model):
@@ -59,5 +62,24 @@ class Document(models.Model):
     class Meta:
         ordering = ['-created_at']
 
+        indexes = [
+            GinIndex(
+                SearchVector(
+                    "title",
+                    "body",
+                    config="english"
+                ),
+                name="doc_search_gin"
+            ),
+        ]
+
     def __str__(self):
         return self.title
+
+    metadata = models.JSONField(default=dict, blank=True)
+
+    keywords = ArrayField(
+    models.CharField(max_length=50),
+    default=list,
+    blank=True
+)
